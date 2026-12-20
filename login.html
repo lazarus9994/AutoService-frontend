@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход · Автосервиз</title>
+    <link rel="stylesheet" href="./css/base.css">
+    <script type="module" src="./js/login.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-row">
+            <span class="brand">Автосервиз</span>
+        </div>
+    </header>
+
+    <main class="container page">
+        <section class="card card-narrow stack">
+            <h1>Вход</h1>
+            <form class="stack" id="login-form" method="post">
+                <div class="field">
+                    <label for="username">Потребителско име</label>
+                    <input id="username" name="username" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="password">Парола</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <p id="login-error" class="error" role="alert" hidden></p>
+                <button class="button" type="submit">Вход</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
+
