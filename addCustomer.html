@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Add customer</title>
+	<link rel="stylesheet" href="./css/base.css">
+	<script type="module" src="./js/addCustomer.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+	<nav class="container header-row" aria-label="Main navigation">
+		<a class="brand" href="./index.html">Auto repair shop</a>
+		<a class="button button-secondary" href="./index.html">Index</a>
+	</nav>
+	<div id="search_div" class="search_box">
+		<input id="search_input" type="text" placeholder="Search...">
+		<button id="search_button">Search</button>
+	</div>
+</header>
+	<main>
+		<nav class="dashboard-nav" aria-label="Main navigation">
+			<a class="button" href="./customers.html">Customers</a>
+			<a class="button" href="./vehicles.html">Vehicles</a>
+			<a class="button" href="./orders.html">Orders</a>
+		</nav>
+
+<div class="container page">
+	<section class="card card-narrow stack">
+		<h1>Add Customer</h1>
+
+		<form id="add_customer_form" class="stack">
+			<div class="field">
+				<label for="customer_name">Full name</label>
+				<input id="customer_name" name="fullName" type="text">
+			</div>
+
+			<div class="field">
+				<label for="customer_phone">Phone</label>
+				<input id="customer_phone" name="phone" type="tel">
+			</div>
+
+			<div class="field">
+				<label for="customer_email">Email</label>
+				<input id="customer_email" name="email" type="email">
+			</div>
+
+			<button id="add_customer_button" class="button" type="submit">
+				Add Customer
+			</button>
+		</form>
+	</section>
+</div>
+</main>
+</body>
+</html>

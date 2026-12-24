@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="./css/base.css">
+	<title>Customer</title>
+</head>
+<body>
+<header class="site-header">
+	<div class="container header-row">
+		<a class="brand" href="./index.html">Auto repair shop</a>
+	</div>
+</header>
+
+<main>
+	<nav class="dashboard-nav" aria-label="Main navigation">
+		<a class="button" href="./customers.html">Customers</a>
+		<a class="button" href="./vehicles.html">Vehicles</a>
+		<a class="button" href="./orders.html">Orders</a>
+	</nav>
+
+	<section class="container page">
+		<article class="card stack" aria-labelledby="customer-heading">
+			<h1 id="customer-heading">Customer Profile</h1>
+
+			<dl>
+				<dt>Full name</dt>
+				<dd id="customer-name"></dd>
+
+				<dt>Phone</dt>
+				<dd id="customer-phone"></dd>
+
+				<dt>Email</dt>
+				<dd id="customer-email"></dd>
+			</dl>
+
+			<section class="stack" aria-labelledby="vehicles-heading">
+				<h2 id="vehicles-heading">Vehicles</h2>
+
+				<button type="button" class="button" id="add-vehicle-button">
+					Add New Vehicle
+				</button>
+
+				<div class="table-wrap">
+					<table>
+						<thead>
+						<tr>
+							<th scope="col">Make</th>
+							<th scope="col">Model</th>
+							<th scope="col">Registration Number</th>
+						</tr>
+						</thead>
+						<tbody id="customer-vehicles">
+						<tr>
+							<td colspan="3">No vehicles to display.</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</article>
+	</section>
+</main>
+</body>
+</html>

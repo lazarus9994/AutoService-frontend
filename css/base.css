@@ -187,3 +187,59 @@ th {
     background: #fff1ed;
     border-radius: 0.35rem;
 }
+
+#customers_div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+#search_div{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px;
+}
+
+#search_input{
+    width: 200px;
+    margin-right: 10px;
+}
+
+#add_customer_div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px;
+}
+
+.add_customer {
+    width: 200px;
+}
+
+#add_customer_button{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    margin-left: 40px;
+}
+
+#home-content{
+    width: 100%;
+    min-height: 100dvh;
+}
+
+
+.dashboard-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+}
+
+.dashboard-nav > .button {
+    display: block;
+    justify-self: stretch;
+    border-radius: 0;
+    text-align: center;
+}

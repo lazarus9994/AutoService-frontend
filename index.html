@@ -3,27 +3,38 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Начало · Автосервиз</title>
+    <title>Auto repair shop</title>
     <link rel="stylesheet" href="./css/base.css">
     <script type="module" src="./js/home.js"></script>
 </head>
 <body>
     <header class="site-header">
-        <nav class="container header-row" aria-label="Основна навигация">
-            <a class="brand" href="./index.html">Автосервиз</a>
-            <button type="button" class="button button-secondary" id="logout" hidden>Изход</button>
+        <nav class="container header-row" aria-label="Main navigation">
+            <a class="brand" href="./index.html">Auto repair shop</a>
+            <button type="button" class="button button-secondary" id="logout" hidden>Exit</button>
         </nav>
     </header>
 
     <main class="container page stack">
-        <h1>Начало</h1>
-        <p id="session-status" role="status">Проверка на сесията…</p>
+        <h1>Index</h1>
+        <p id="session-status" role="status">Verifying session...</p>
         <p id="home-error" class="error" role="alert" hidden></p>
 
-        <section class="card stack" id="home-content" hidden>
-            <h2>Работно пространство</h2>
-            <p>Когато добавиш екраните за автомобили и поръчки, свържи ги с навигацията.</p>
-            <a class="button button-secondary" href="./layout-examples.html">Примери за оформление</a>
+        <section class="card-stack" id="home-content" hidden>
+
+            <nav class="dashboard-nav" aria-label="Main navigation">
+                <a class="button" href="./customers.html">Customers</a>
+                <a class="button" href="./vehicles.html">Vehicles</a>
+                <a class="button" href="./orders.html">Orders</a>
+            </nav>
+            <div class="dashboard-layout">
+                <div class="main-card">
+                    <div class="orders-section">
+                        <h2>Last Orders</h2>
+                        <table class="orders-table" id="orders-table"></table>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
 </body>
