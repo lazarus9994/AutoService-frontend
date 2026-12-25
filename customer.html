@@ -3,6 +3,7 @@
 <head>
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="./css/base.css">
+	<script type="module" src="./js/customer.js"></script>
 	<title>Customer</title>
 </head>
 <body>
@@ -37,22 +38,24 @@
 			<section class="stack" aria-labelledby="vehicles-heading">
 				<h2 id="vehicles-heading">Vehicles</h2>
 
-				<button type="button" class="button" id="add-vehicle-button">
+				<a id="add-vehicle-button" class="button" href="./addVehicle.html">
 					Add New Vehicle
-				</button>
+				</a>
 
 				<div class="table-wrap">
 					<table>
 						<thead>
 						<tr>
+							<th scope="col">Registration Number</th>
+							<th scope="col">VIN</th>
 							<th scope="col">Make</th>
 							<th scope="col">Model</th>
-							<th scope="col">Registration Number</th>
+							<th scope="col">Manufacture Year</th>
 						</tr>
 						</thead>
 						<tbody id="customer-vehicles">
 						<tr>
-							<td colspan="3">No vehicles to display.</td>
+							<td colspan="5">No vehicles to display.</td>
 						</tr>
 						</tbody>
 					</table>

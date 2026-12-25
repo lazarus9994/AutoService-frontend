@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Add customer</title>
+	<link rel="stylesheet" href="./css/base.css">
+	<script type="module" src="./js/addVehicle.js"></script>
+</head>
+<body>
+<header class="site-header">
+	<nav class="container header-row" aria-label="Main navigation">
+		<a class="brand" href="./index.html">Auto repair shop</a>
+		<a class="button button-secondary" href="./index.html">Index</a>
+	</nav>
+	<div id="search_div" class="search_box">
+		<input id="search_input" type="text" placeholder="Search...">
+		<button id="search_button">Search</button>
+	</div>
+</header>
+<main>
+	<nav class="dashboard-nav" aria-label="Main navigation">
+		<a class="button" href="./customers.html">Customers</a>
+		<a class="button" href="./vehicles.html">Vehicles</a>
+		<a class="button" href="./orders.html">Orders</a>
+	</nav>
+	<div class="container page">
+		<section class="card card-narrow stack">
+			<h1>Add new vehicle</h1>
+
+			<form id="add_vehicle_form" class="stack">
+				<div class="field">
+					<label for="registrationNumber">Registration Number</label>
+					<input id="registrationNumber" name="registrationNumber" type="text">
+				</div>
+
+				<div class="field">
+					<label for="vin">VIN</label>
+					<input id="vin" name="vin" type="text">
+				</div>
+
+				<div class="field">
+					<label for="make">Make</label>
+					<input id="make" name="make" type="text">
+				</div>
+
+				<div class="field">
+					<label for="model">Model</label>
+					<input id="model" name="model" type="text">
+				</div>
+
+				<div class="field">
+					<label for="manufactureDate">Manufacture date</label>
+					<input id="manufactureDate" name="manufactureDate" type="date">
+				</div>
+				<button id="add_vehicle_button" class="button" type="submit">
+					Add Vehicle
+				</button>
+			</form>
+		</section>
+	</div>
+</main>
+</body>
+</html>
