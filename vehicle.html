@@ -3,6 +3,7 @@
 <head>
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="./css/base.css">
+	<script type="module" src="./js/vehicle.js"></script>
 	<title>Vehicle</title>
 </head>
 <body>
@@ -18,7 +19,56 @@
 		<a class="button" href="./vehicles.html">Vehicles</a>
 		<a class="button" href="./orders.html">Orders</a>
 	</nav>
+	<section class="container page">
+		<article class="card stack" aria-labelledby="vehicle-heading">
+			<h1 id="vehicle-heading">Vehicle Profile</h1>
 
+			<dl>
+				<dt>Registration Number</dt>
+				<dd id="vehicle-registration-number"></dd>
+
+				<dt>VIN</dt>
+				<dd id="vehicle-vin"></dd>
+
+				<dt>Make</dt>
+				<dd id="vehicle-make"></dd>
+
+				<dt>Model</dt>
+				<dd id="vehicle-model"></dd>
+
+				<dt>Manufacture Date</dt>
+				<dd id="vehicle-manufacture-date"></dd>
+
+				<dt>Owner</dt>
+				<dd id="vehicle-owner"></dd>
+			</dl>
+
+			<section class="stack" aria-labelledby="orders-heading">
+				<a id="add-order-button" class="button" href="./addOrder.html">
+					Add New Order
+				</a>
+				<h2 id="orders-heading">Service Orders</h2>
+
+				<div class="table-wrap">
+					<table>
+						<thead>
+						<tr>
+							<th scope="col">Order Number</th>
+							<th scope="col">Date</th>
+							<th scope="col">Description</th>
+							<th scope="col">Status</th>
+						</tr>
+						</thead>
+						<tbody id="vehicle-orders">
+						<tr>
+							<td colspan="4">No orders to display.</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</article>
+	</section>
 </main>
 </body>
 </html>

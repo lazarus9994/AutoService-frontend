@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Add Service Order</title>
+	<link rel="stylesheet" href="./css/base.css">
+	<script type="module" src="./js/addOrder.js"></script>
+</head>
+<body>
+<header class="site-header">
+	<div class="container header-row">
+		<a class="brand" href="./index.html">Auto repair shop</a>
+		<a class="button button-secondary" href="./index.html">Index</a>
+	</div>
+</header>
+
+<main>
+	<nav class="dashboard-nav" aria-label="Main navigation">
+		<a class="button" href="./customers.html">Customers</a>
+		<a class="button" href="./vehicles.html">Vehicles</a>
+		<a class="button" href="./orders.html">Orders</a>
+	</nav>
+
+	<div class="container page">
+		<section class="card card-narrow stack">
+			<h1>Add Service Order</h1>
+
+			<form id="add_order_form" class="stack">
+				<div class="field">
+					<label for="order-vin">Vehicle VIN</label>
+					<input id="order-vin" name="vehicleVin" type="text" readonly>
+				</div>
+
+				<div class="field">
+					<label for="odometer">Odometer (km)</label>
+					<input id="odometer" name="odometer" type="number"
+					       min="0" step="1" required>
+				</div>
+
+				<div class="field">
+					<label for="reported-issue">Reported Issue</label>
+					<textarea id="reported-issue" name="reportedIssue" rows="6"></textarea>
+				</div>
+
+				<fieldset class="stack">
+					<legend>Condition Notes</legend>
+
+					<div id="condition-notes" class="stack"></div>
+
+					<button id="add-condition-note-button"
+					        class="button button-secondary" type="button">
+						Add Condition Note
+					</button>
+				</fieldset>
+
+				<button id="add_order_button" class="button" type="submit">
+					Add Order
+				</button>
+			</form>
+		</section>
+	</div>
+</main>
+</body>
+</html>

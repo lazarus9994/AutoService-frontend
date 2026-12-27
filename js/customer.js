@@ -57,9 +57,10 @@ try {
             let model = document.createElement("td");
             let manufactureYear = document.createElement("td");
 
-            a.textContent = "Details"
+            a.textContent = customer.vehicleList[i].registrationNumber;
+            a.href = `./vehicle.html?vin=${encodeURIComponent(customer.vehicleList[i].vin)}`;
+            registrationNumber.appendChild(a);
 
-            registrationNumber.textContent = customer.vehicleList[i].registrationNumber;
             vin.textContent = customer.vehicleList[i].vin;
             make.textContent = customer.vehicleList[i].make;
             model.textContent = customer.vehicleList[i].model;
@@ -72,7 +73,6 @@ try {
             tr.appendChild(make);
             tr.appendChild(model);
             tr.appendChild(manufactureYear);
-            tr.appendChild(a);
 
             customer_vehicles.appendChild(tr);
         }
