@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Service Order</title>
 	<link rel="stylesheet" href="./css/base.css">
-	<title>Order</title>
+	<script type="module" src="./js/order.js"></script>
 </head>
 <body>
 <header class="site-header">
 	<div class="container header-row">
 		<a class="brand" href="./index.html">Auto repair shop</a>
+		<a class="button button-secondary" href="./index.html">Index</a>
 	</div>
 </header>
 
@@ -19,6 +22,129 @@
 		<a class="button" href="./orders.html">Orders</a>
 	</nav>
 
+	<div class="container page">
+		<form id="order_form" class="stack">
+			<section class="card stack" aria-labelledby="order-heading">
+				<h1 id="order-heading">Service Order</h1>
+
+				<dl>
+					<dt>Order ID</dt>
+					<dd id="order-uuid"></dd>
+
+					<dt>Vehicle VIN</dt>
+					<dd id="order-vehicle-vin"></dd>
+
+					<dt>Status</dt>
+					<dd id="order-status"></dd>
+
+					<dt>Received At</dt>
+					<dd id="order-received-at"></dd>
+
+					<dt>Odometer (km)</dt>
+					<dd id="order-odometer"></dd>
+
+					<dt>Created By</dt>
+					<dd id="order-created-by"></dd>
+
+					<dt>Completed At</dt>
+					<dd id="order-completed-at"></dd>
+				</dl>
+
+				<button id="complete-order-button" class="button" type="button">
+					Complete Order
+				</button>
+			</section>
+
+			<section class="card stack" aria-labelledby="reported-issues-heading">
+				<h2 id="reported-issues-heading">Reported Issues</h2>
+				<ul id="reported-issues">
+					<li>No reported issues to display.</li>
+				</ul>
+
+				<details>
+					<summary class="button button-secondary">Add Reported Issue</summary>
+					<div class="field">
+						<label for="issue-description">Description</label>
+						<textarea id="issue-description" name="issueDescription" rows="5"></textarea>
+					</div>
+					<button id="save-reported-issue" class="button" type="button">
+						Save Issue
+					</button>
+				</details>
+			</section>
+
+			<section class="card stack" aria-labelledby="condition-notes-heading">
+				<h2 id="condition-notes-heading">Condition Notes</h2>
+				<ul id="condition-notes">
+					<li>No condition notes to display.</li>
+				</ul>
+
+				<details>
+					<summary class="button button-secondary">Add Condition Note</summary>
+					<fieldset>
+						<legend>Descriptions</legend>
+						<div id="condition-note-descriptions" class="stack">
+							<div class="field">
+								<label for="condition-description-1">Description 1</label>
+								<textarea id="condition-description-1"
+								          name="conditionDescriptions" rows="3"></textarea>
+							</div>
+						</div>
+						<button id="add-condition-description"
+						        class="button button-secondary" type="button">
+							Add Description
+						</button>
+					</fieldset>
+					<button id="save-condition-note" class="button" type="button">
+						Save Note
+					</button>
+				</details>
+			</section>
+
+			<section class="card stack" aria-labelledby="service-work-heading">
+				<h2 id="service-work-heading">Service Work</h2>
+				<ul id="service-work">
+					<li>No service work to display.</li>
+				</ul>
+
+				<details>
+					<summary class="button button-secondary">Add Service Work</summary>
+					<div class="field">
+						<label for="work-description">Work Description</label>
+						<textarea id="work-description" name="workDescription" rows="3"></textarea>
+					</div>
+					<button id="save-service-work" class="button" type="button">
+						Save Service Work
+					</button>
+				</details>
+			</section>
+
+			<section class="card stack" aria-labelledby="used-materials-heading">
+				<h2 id="used-materials-heading">Used Materials</h2>
+				<ul id="used-materials">
+					<li>No used materials to display.</li>
+				</ul>
+
+				<details>
+					<summary class="button button-secondary">Add Used Material</summary>
+					<div class="field">
+						<label for="material-name">Material Name</label>
+						<input id="material-name" name="materialName" type="text">
+					</div>
+					<div class="field">
+						<label for="material-quantity">Quantity</label>
+						<input id="material-quantity" name="materialQuantity"
+						       type="number" min="0" step="any">
+					</div>
+					<button id="save-used-material" class="button" type="button">
+						Save Material
+					</button>
+				</details>
+			</section>
+
+			<p id="order-error" class="error" role="alert" hidden></p>
+		</form>
+	</div>
 </main>
 </body>
 </html>

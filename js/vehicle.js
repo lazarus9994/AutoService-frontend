@@ -85,16 +85,19 @@ try {
                 let createdByUser = document.createElement("td");
                 let receivedAt = document.createElement("td");
                 let odometer = document.createElement("td");
+                let status = document.createElement("td");
                 let completedAt = document.createElement("td");
 
                 a.textContent = orders[i].uuid;
-                a.href = `./order.html?orderStatus=${encodeURIComponent(orders[i].uuid)}`;
+                a.href = `./order.html?uuid=${encodeURIComponent(orders[i].uuid)}`;
                 orderStatus.appendChild(a);
 
                 vehicleVin.textContent = orders[i].vehicleVin;
                 createdByUser.textContent = orders[i].createdByUser;
                 receivedAt.textContent = orders[i].receivedAt;
                 odometer.textContent = orders[i].odometer;
+                status.textContent = orders[i].orderStatus;
+
                 completedAt.textContent = orders[i].completedAt;
 
                 tr.appendChild(orderStatus);
@@ -102,6 +105,7 @@ try {
                 tr.appendChild(createdByUser);
                 tr.appendChild(receivedAt);
                 tr.appendChild(odometer);
+                tr.appendChild(status);
                 tr.appendChild(completedAt);
 
                 vehicle_orders.appendChild(tr);
