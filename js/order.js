@@ -1,168 +1,323 @@
+import { apiRequest } from "./api.js";
+
+const byId = (id) => document.getElementById(id);
 const uuid = new URLSearchParams(window.location.search).get("uuid");
+const orderId = encodeURIComponent(uuid);
+const orderPath = `/api/serviceOrder/${orderId}`;
+const workPath = `/api/serviceWork/${orderId}`;
+const materialsPath = `/api/usedMaterials/${orderId}`;
 
-const reported_issues = document.getElementById("reported-issues");
-const condition_notes = document.getElementById("condition-notes");
+const orderError = byId("order-error");
+const completeButton = byId("complete-order-button");
+const completionMessage = byId("complete-order-message");
+const descriptionFields = byId("condition-note-descriptions");
 
-const save_reported_issues = document.getElementById("save-reported-issue");
-
-const order_uuid = document.getElementById("order-uuid");
-const order_vehicle_vin = document.getElementById("order-vehicle-vin");
-const order_status = document.getElementById("order-status");
-const order_received_at = document.getElementById("order-received-at");
-const order_odometer = document.getElementById("order-odometer");
-const order_created_by = document.getElementById("order-created-by");
-const order_completed_at = document.getElementById("order-completed-at");
-
-const complete_order_button = document.getElementById("complete-order-button");
-
-
-try{
-    const csrfResponse = await fetch("http://localhost:8080/api/auth/csrf", {
-        credentials: "include"
+async function request(path, options) {
+    const response = await apiRequest(path, {
+        redirectOnUnauthorized: false,
+        ...options
     });
 
-    if (!csrfResponse.ok) {
-        throw new Error(`Failed to fetch the CSRF token (HTTP ${csrfResponse.status}).`);
+    if (!response.ok) {
+        throw new Error(`Request failed (HTTP ${response.status}): ${path}`);
     }
 
-    const { token } = await csrfResponse.json();
-
-    if (!token) {
-        throw new Error("The CSRF response is missing the token field.");
-    }
-
-    const response = await fetch(`http://localhost:8080/api/serviceOrder/${encodeURIComponent(uuid)}`, {
-        method: "GET",
-        credentials: "include",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRF-TOKEN": token
-        }
-    }).then((response) => {
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-
-        }
-
-        return response.json();
-    }).then((order) => {
-        order_uuid.textContent = order.uuid;
-        order_vehicle_vin.textContent = order.vehicleVin;
-        order_status.textContent = order.orderStatus;
-        order_received_at.textContent = order.receivedAt;
-        order_odometer.textContent = order.odometer;
-        order_created_by.textContent = order.createdByUser;
-        if (order.orderStatus === "COMPLETED") {
-            order_completed_at.textContent = order.completedAt;
-        }
-
-        const issues = order.reportedIssueList ?? [];
-        const notes = order.conditionNoteList ?? [];
-
-        if (issues.length > 0) {
-            reported_issues.replaceChildren();
-
-            for (const issue of issues) {
-                const issueItem = document.createElement("li");
-                const descriptions = document.createElement("ul");
-
-                for (const description of issue.description ?? []) {
-                    const item = document.createElement("li");
-                    item.textContent = description;
-                    descriptions.appendChild(item);
-                }
-
-                issueItem.appendChild(descriptions);
-                reported_issues.appendChild(issueItem);
-            }
-        }
-
-        if (notes.length > 0) {
-            condition_notes.replaceChildren();
-
-            for (const note of notes) {
-                const noteItem = document.createElement("li");
-                const stage = document.createElement("strong");
-                const descriptions = document.createElement("ul");
-
-                stage.textContent = note.conditionNoteStage;
-
-                for (const description of note.description ?? []) {
-                    const item = document.createElement("li");
-                    item.textContent = description;
-                    descriptions.appendChild(item);
-                }
-
-                noteItem.append(stage, descriptions);
-                condition_notes.appendChild(noteItem);
-
-
-            }
-        }
-
-    });
-}catch (error) {
-    console.error(error);
+    return response;
 }
 
-async function sendData() {
-    try {
-        const csrfResponse = await fetch("http://localhost:8080/api/auth/csrf", {
-            credentials: "include"
-        });
+function postJson(path, data) {
+    return request(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+}
 
-        if (!csrfResponse.ok) {
-            throw new Error(`Failed to fetch the CSRF token (HTTP ${csrfResponse.status}).`);
+function showError(error) {
+    orderError.textContent = error.message;
+    orderError.hidden = false;
+}
+
+function bindAction(button, action) {
+    button.addEventListener("click", async () => {
+        orderError.hidden = true;
+        button.disabled = true;
+
+        try {
+            await action();
+        } catch (error) {
+            showError(error);
+        } finally {
+            button.disabled = false;
+        }
+    });
+}
+
+function appendListItem(list, text) {
+    const item = document.createElement("li");
+    item.textContent = text;
+    list.appendChild(item);
+    return item;
+}
+
+function renderNotes(list, entries, emptyMessage) {
+    list.replaceChildren();
+
+    if (entries.length === 0) {
+        appendListItem(list, emptyMessage);
+        return;
+    }
+
+    for (const entry of entries) {
+        const item = appendListItem(list, entry.conditionNoteStage ?? "");
+        const descriptions = document.createElement("ul");
+
+        for (const description of entry.description ?? []) {
+            appendListItem(descriptions, description);
         }
 
-        const { token } = await csrfResponse.json();
-        if (!token) {
-            throw new Error("The CSRF response is missing the token field.");
-        }
-
-        const description = document.getElementById("issue-description").value.trim();
-
-        const response = await fetch(`http://localhost:8080/api/reportedIssue/${encodeURIComponent(uuid)}`, {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": token
-            },
-            body: JSON.stringify({ description })
-        });
-
-        if (!response.ok) {
-            throw new Error(`Failed to add order (HTTP ${response.status}).`);
-        }
-
-        console.log("Order added successfully.");
-    } catch (error) {
-        console.error(error.message);
+        item.appendChild(descriptions);
     }
 }
 
-save_reported_issues.addEventListener("click", sendData);
+function renderOrderStatus(order) {
+    const closed = order.orderStatus === "CLOSED";
 
+    byId("order-status").textContent = order.orderStatus;
+    byId("order-completed-at").textContent = order.completedAt ?? "—";
+    completeButton.textContent = closed ? "Order Closed" : "Complete Order";
+    completeButton.disabled = closed;
+}
 
-const descriptionFields = document.getElementById("condition-note-descriptions");
-const addDescriptionButton = document.getElementById("add-condition-description");
+async function loadOrder() {
+    const response = await request(orderPath, {
+        signal: AbortSignal.timeout(10000)
+    });
+    const order = await response.json();
 
-addDescriptionButton.addEventListener("click", () => {
+    byId("order-uuid").textContent = order.uuid;
+    byId("order-vehicle-vin").textContent = order.vehicleVin;
+    byId("order-received-at").textContent = order.receivedAt;
+    byId("order-odometer").textContent = order.odometer;
+    byId("order-created-by").textContent = order.createdByUser;
+
+    renderOrderStatus(order);
+    renderNotes(
+        byId("reported-issues"),
+        order.reportedIssueList ?? [],
+        "No reported issues to display."
+    );
+    renderNotes(
+        byId("condition-notes"),
+        order.conditionNoteList ?? [],
+        "No condition notes to display."
+    );
+}
+
+async function loadCharges({ path, listId, totalId, emptyMessage, rowText, lineTotal }) {
+    const response = await request(path);
+    const entries = await response.json();
+    const list = byId(listId);
+    const total = byId(totalId);
+
+    function updateTotal() {
+        total.textContent = entries.reduce((sum, entry) => sum + lineTotal(entry), 0).toFixed(2);
+    }
+
+    list.replaceChildren();
+    updateTotal();
+
+    if (entries.length === 0) {
+        appendListItem(list, emptyMessage);
+        return;
+    }
+
+    for (const entry of entries) {
+        const item = appendListItem(list, rowText(entry) + " ");
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+
+        bindAction(deleteButton, async () => {
+            await request(`${path}/${encodeURIComponent(entry.uuid)}`, {
+                method: "DELETE"
+            });
+
+            const index = entries.findIndex((current) => current.uuid === entry.uuid);
+            if (index !== -1) {
+                entries.splice(index, 1);
+            }
+
+            item.remove();
+            updateTotal();
+
+            if (entries.length === 0) {
+                appendListItem(list, emptyMessage);
+            }
+        });
+
+        item.appendChild(deleteButton);
+    }
+}
+
+function loadServiceWork() {
+    return loadCharges({
+        path: workPath,
+        listId: "service-work",
+        totalId: "service-work-total",
+        emptyMessage: "No service work to display.",
+        rowText: (work) => `${work.description} — ${Number(work.price).toFixed(2)}`,
+        lineTotal: (work) => Number(work.price)
+    });
+}
+
+function loadMaterials() {
+    return loadCharges({
+        path: materialsPath,
+        listId: "used-materials",
+        totalId: "used-materials-total",
+        emptyMessage: "No used materials to display.",
+        rowText: (material) =>
+            `${material.description} — ${material.quantity} × ${Number(material.price).toFixed(2)}`,
+        lineTotal: (material) => Number(material.price) * Number(material.quantity)
+    });
+}
+
+byId("add-condition-description").addEventListener("click", () => {
     const number = descriptionFields.querySelectorAll("textarea").length + 1;
+    const field = document.createElement("div");
     const label = document.createElement("label");
     const textarea = document.createElement("textarea");
 
+    field.className = "field";
     textarea.id = `condition-description-${number}`;
     textarea.name = "conditionDescriptions";
     textarea.rows = 3;
-
     label.htmlFor = textarea.id;
     label.textContent = `Description ${number}`;
 
-    const field = document.createElement("div");
-    field.className = "field";
     field.append(label, textarea);
     descriptionFields.appendChild(field);
     textarea.focus();
 });
+
+if (uuid) {
+    bindAction(byId("save-reported-issue"), async () => {
+        const input = byId("issue-description");
+        const description = input.value.trim();
+
+        if (!description) {
+            input.focus();
+            return;
+        }
+
+        await postJson(`/api/reportedIssue/${orderId}`, { description });
+        input.value = "";
+        await loadOrder();
+    });
+
+    bindAction(byId("save-condition-note"), async () => {
+        const inputs = descriptionFields.querySelectorAll("textarea");
+        const description = Array.from(inputs, (input) => input.value.trim()).filter(Boolean);
+
+        if (description.length === 0) {
+            inputs[0]?.focus();
+            return;
+        }
+
+        await postJson(`/api/conditionNote/${orderId}`, { description });
+
+        for (const input of inputs) {
+            input.value = "";
+        }
+
+        await loadOrder();
+    });
+
+    bindAction(byId("save-service-work"), async () => {
+        const input = byId("work-description");
+        const price = byId("work-price");
+        const description = input.value.trim();
+
+        if (!description) {
+            input.focus();
+            return;
+        }
+
+        if (!price.reportValidity()) {
+            return;
+        }
+
+        await postJson(workPath, { description, price: price.valueAsNumber });
+        input.value = "";
+        price.value = "";
+        await loadServiceWork();
+    });
+
+    bindAction(byId("save-used-material"), async () => {
+        const name = byId("material-name");
+        const price = byId("material-price");
+        const quantity = byId("material-quantity");
+
+        if (!name.reportValidity() || !price.reportValidity() || !quantity.reportValidity()) {
+            return;
+        }
+
+        const description = name.value.trim();
+        if (!description || quantity.valueAsNumber <= 0) {
+            throw new Error("Enter a material name and a quantity greater than zero.");
+        }
+
+        await postJson(materialsPath, {
+            description,
+            price: price.valueAsNumber,
+            quantity: quantity.valueAsNumber
+        });
+
+        name.value = "";
+        price.value = "";
+        quantity.value = "";
+        await loadMaterials();
+    });
+
+    completeButton.addEventListener("click", async () => {
+        completeButton.disabled = true;
+        completionMessage.textContent = "Closing order…";
+
+        try {
+            const response = await apiRequest(`${orderPath}/complete`, {
+                method: "PATCH",
+                redirectOnUnauthorized: false,
+                signal: AbortSignal.timeout(10000)
+            });
+
+            if (!response.ok) {
+                completionMessage.textContent =
+                    `Could not close the order (HTTP ${response.status}).`;
+                completeButton.disabled = false;
+                return;
+            }
+
+            byId("order-status").textContent = "CLOSED";
+            completeButton.textContent = "Order Closed";
+            completionMessage.textContent = "Order closed.";
+
+            try {
+                await loadOrder();
+            } catch {
+                completionMessage.textContent =
+                    "Order closed. Reload the page to see the completion date.";
+            }
+        } catch (error) {
+            console.error(error.message);
+            completionMessage.textContent =
+                "Could not confirm the result. Reload the page to check the order status.";
+        }
+    });
+
+    loadOrder().catch(showError);
+    loadServiceWork().catch(showError);
+    loadMaterials().catch(showError);
+} else {
+    showError(new Error("Missing order ID."));
+}

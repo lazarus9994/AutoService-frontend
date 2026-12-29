@@ -26,33 +26,27 @@
 		<form id="order_form" class="stack">
 			<section class="card stack" aria-labelledby="order-heading">
 				<h1 id="order-heading">Service Order</h1>
-
 				<dl>
 					<dt>Order ID</dt>
 					<dd id="order-uuid"></dd>
-
 					<dt>Vehicle VIN</dt>
 					<dd id="order-vehicle-vin"></dd>
-
 					<dt>Status</dt>
 					<dd id="order-status"></dd>
-
 					<dt>Received At</dt>
 					<dd id="order-received-at"></dd>
-
 					<dt>Odometer (km)</dt>
 					<dd id="order-odometer"></dd>
-
 					<dt>Created By</dt>
 					<dd id="order-created-by"></dd>
-
 					<dt>Completed At</dt>
 					<dd id="order-completed-at"></dd>
 				</dl>
 
-				<button id="complete-order-button" class="button" type="button">
+				<button id="complete-order-button" class="button" type="button" disabled>
 					Complete Order
 				</button>
+				<p id="complete-order-message" role="status"></p>
 			</section>
 
 			<section class="card stack" aria-labelledby="reported-issues-heading">
@@ -113,10 +107,16 @@
 						<label for="work-description">Work Description</label>
 						<textarea id="work-description" name="workDescription" rows="3"></textarea>
 					</div>
+					<div class="field">
+						<label for="work-price">Price</label>
+						<input id="work-price" type="number" min="0" step="0.01" required>
+					</div>
 					<button id="save-service-work" class="button" type="button">
 						Save Service Work
 					</button>
 				</details>
+
+				<p><strong>Total:</strong> <span id="service-work-total">0.00</span></p>
 			</section>
 
 			<section class="card stack" aria-labelledby="used-materials-heading">
@@ -129,17 +129,24 @@
 					<summary class="button button-secondary">Add Used Material</summary>
 					<div class="field">
 						<label for="material-name">Material Name</label>
-						<input id="material-name" name="materialName" type="text">
+						<input id="material-name" name="materialName" type="text" required>
 					</div>
 					<div class="field">
 						<label for="material-quantity">Quantity</label>
 						<input id="material-quantity" name="materialQuantity"
-						       type="number" min="0" step="any">
+						       type="number" min="0" step="any" required>
+					</div>
+					<div class="field">
+						<label for="material-price">Unit Price</label>
+						<input id="material-price" name="price"
+						       type="number" min="0" step="0.01" required>
 					</div>
 					<button id="save-used-material" class="button" type="button">
 						Save Material
 					</button>
 				</details>
+
+				<p><strong>Total:</strong> <span id="used-materials-total">0.00</span></p>
 			</section>
 
 			<p id="order-error" class="error" role="alert" hidden></p>
