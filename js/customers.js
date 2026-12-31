@@ -1,5 +1,13 @@
+import { setupSearch } from "./search.js";
+
 const customers_table = document.getElementById("customers_table");
 
+async function loadCustomers(search = "") {
+    const url = new URL("http://localhost:8080/api/customers");
+
+    if (search) {
+        url.searchParams.set("search", search);
+    }
 try {
 
     const csrfResponse = await fetch("http://localhost:8080/api/auth/csrf", {
@@ -15,7 +23,7 @@ try {
         throw new Error("The CSRF response is missing the token field.");
     }
 
-  const response =  fetch("http://localhost:8080/api/customers", {
+    await fetch(url, {
         method: "GET",
         credentials: "include",
         headers: {
@@ -31,6 +39,8 @@ try {
       return response.json();
 
     }).then((customers) => {
+
+      customers_table.replaceChildren();
 
       if (customers.length === 0) {
           const row = document.createElement("tr");
@@ -72,4 +82,7 @@ try {
 }catch (error) {
     console.error(error.message);
 }
+}
 
+setupSearch(loadCustomers);
+loadCustomers();

@@ -55,7 +55,7 @@
 					<li>No reported issues to display.</li>
 				</ul>
 
-				<details>
+				<details class="order-edit-controls" hidden>
 					<summary class="button button-secondary">Add Reported Issue</summary>
 					<div class="field">
 						<label for="issue-description">Description</label>
@@ -73,7 +73,7 @@
 					<li>No condition notes to display.</li>
 				</ul>
 
-				<details>
+				<details class="order-edit-controls" hidden>
 					<summary class="button button-secondary">Add Condition Note</summary>
 					<fieldset>
 						<legend>Descriptions</legend>
@@ -101,7 +101,7 @@
 					<li>No service work to display.</li>
 				</ul>
 
-				<details>
+				<details class="order-edit-controls" hidden>
 					<summary class="button button-secondary">Add Service Work</summary>
 					<div class="field">
 						<label for="work-description">Work Description</label>
@@ -125,7 +125,7 @@
 					<li>No used materials to display.</li>
 				</ul>
 
-				<details>
+				<details class="order-edit-controls" hidden>
 					<summary class="button button-secondary">Add Used Material</summary>
 					<div class="field">
 						<label for="material-name">Material Name</label>
@@ -151,6 +151,21 @@
 
 			<p id="order-error" class="error" role="alert" hidden></p>
 		</form>
+
+		<dialog id="complete-order-dialog">
+			<form id="order-form-close">
+				<label for="handover-note">Handover note</label>
+				<textarea id="handover-note" name="handoverNote" rows="4" required></textarea>
+				<p id="handover-note-error" role="alert"></p>
+
+				<button id="order-form-close-button" class="button" type="submit">
+					Complete Order
+				</button>
+				<button id="order-form-close-cancel" class="button" type="button">
+					Cancel
+				</button>
+			</form>
+		</dialog>
 	</div>
 </main>
 </body>

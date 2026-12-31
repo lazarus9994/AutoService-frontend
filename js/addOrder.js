@@ -58,6 +58,7 @@ async function sendData() {
         }
 
         console.log("Order added successfully.");
+        window.location.href = "./orders.html";
     } catch (error) {
         console.error(error.message);
     }

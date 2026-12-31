@@ -161,6 +161,10 @@ textarea {
     cursor: wait;
 }
 
+#complete-order-button.order-closed {
+    cursor: default;
+}
+
 .table-wrap {
     overflow-x: auto;
 }

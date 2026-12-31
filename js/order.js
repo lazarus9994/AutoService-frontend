@@ -1,189 +1,129 @@
 import { apiRequest } from "./api.js";
+import { API_BASE_URL } from "./config.js";
 
-const byId = (id) => document.getElementById(id);
 const uuid = new URLSearchParams(window.location.search).get("uuid");
 const orderId = encodeURIComponent(uuid);
 const orderPath = `/api/serviceOrder/${orderId}`;
 const workPath = `/api/serviceWork/${orderId}`;
 const materialsPath = `/api/usedMaterials/${orderId}`;
 
-const orderError = byId("order-error");
-const completeButton = byId("complete-order-button");
-const completionMessage = byId("complete-order-message");
-const descriptionFields = byId("condition-note-descriptions");
+const orderError = document.getElementById("order-error");
+const reportedIssues = document.getElementById("reported-issues");
+const conditionNotes = document.getElementById("condition-notes");
+const descriptionFields = document.getElementById("condition-note-descriptions");
+const completeButton = document.getElementById("complete-order-button");
 
-async function request(path, options) {
-    const response = await apiRequest(path, {
-        redirectOnUnauthorized: false,
-        ...options
-    });
-
-    if (!response.ok) {
-        throw new Error(`Request failed (HTTP ${response.status}): ${path}`);
-    }
-
-    return response;
-}
-
-function postJson(path, data) {
-    return request(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-    });
-}
+let orderClosed = true;
 
 function showError(error) {
     orderError.textContent = error.message;
     orderError.hidden = false;
 }
 
-function bindAction(button, action) {
-    button.addEventListener("click", async () => {
-        orderError.hidden = true;
-        button.disabled = true;
-
-        try {
-            await action();
-        } catch (error) {
-            showError(error);
-        } finally {
-            button.disabled = false;
-        }
-    });
-}
-
-function appendListItem(list, text) {
-    const item = document.createElement("li");
-    item.textContent = text;
-    list.appendChild(item);
-    return item;
-}
-
-function renderNotes(list, entries, emptyMessage) {
-    list.replaceChildren();
-
-    if (entries.length === 0) {
-        appendListItem(list, emptyMessage);
-        return;
-    }
-
-    for (const entry of entries) {
-        const item = appendListItem(list, entry.conditionNoteStage ?? "");
-        const descriptions = document.createElement("ul");
-
-        for (const description of entry.description ?? []) {
-            appendListItem(descriptions, description);
-        }
-
-        item.appendChild(descriptions);
-    }
-}
-
-function renderOrderStatus(order) {
-    const closed = order.orderStatus === "CLOSED";
-
-    byId("order-status").textContent = order.orderStatus;
-    byId("order-completed-at").textContent = order.completedAt ?? "—";
-    completeButton.textContent = closed ? "Order Closed" : "Complete Order";
-    completeButton.disabled = closed;
-}
-
 async function loadOrder() {
-    const response = await request(orderPath, {
+    const response = await fetch(API_BASE_URL + orderPath, {
+        method: "GET",
+        credentials: "include",
         signal: AbortSignal.timeout(10000)
     });
-    const order = await response.json();
 
-    byId("order-uuid").textContent = order.uuid;
-    byId("order-vehicle-vin").textContent = order.vehicleVin;
-    byId("order-received-at").textContent = order.receivedAt;
-    byId("order-odometer").textContent = order.odometer;
-    byId("order-created-by").textContent = order.createdByUser;
-
-    renderOrderStatus(order);
-    renderNotes(
-        byId("reported-issues"),
-        order.reportedIssueList ?? [],
-        "No reported issues to display."
-    );
-    renderNotes(
-        byId("condition-notes"),
-        order.conditionNoteList ?? [],
-        "No condition notes to display."
-    );
-}
-
-async function loadCharges({ path, listId, totalId, emptyMessage, rowText, lineTotal }) {
-    const response = await request(path);
-    const entries = await response.json();
-    const list = byId(listId);
-    const total = byId(totalId);
-
-    function updateTotal() {
-        total.textContent = entries.reduce((sum, entry) => sum + lineTotal(entry), 0).toFixed(2);
+    if (response.status === 401) {
+        window.location.replace("./login.html");
+        throw new Error("Session expired.");
     }
 
-    list.replaceChildren();
-    updateTotal();
+    if (!response.ok) {
+        throw new Error(`Could not load order (HTTP ${response.status}).`);
+    }
 
-    if (entries.length === 0) {
-        appendListItem(list, emptyMessage);
+    const order = await response.json();
+
+    document.getElementById("order-uuid").textContent = order.uuid;
+    document.getElementById("order-vehicle-vin").textContent = order.vehicleVin;
+    document.getElementById("order-status").textContent = order.orderStatus;
+    document.getElementById("order-received-at").textContent = order.receivedAt;
+    document.getElementById("order-odometer").textContent = order.odometer;
+    document.getElementById("order-created-by").textContent = order.createdByUser;
+    document.getElementById("order-completed-at").textContent = order.completedAt ?? "-";
+
+    orderClosed = order.orderStatus === "CLOSED";
+    completeButton.disabled = orderClosed;
+    completeButton.textContent = orderClosed ? "Order Closed" : "Complete Order";
+    completeButton.classList.toggle("order-closed", orderClosed);
+
+    for (const controls of document.querySelectorAll(".order-edit-controls")) {
+        controls.hidden = orderClosed;
+    }
+
+    for (const button of document.querySelectorAll(".order-delete-button")) {
+        button.hidden = orderClosed;
+    }
+
+    const issues = order.reportedIssueList ?? [];
+    const notes = order.conditionNoteList ?? [];
+
+    if (issues.length > 0) {
+        reportedIssues.replaceChildren();
+
+        for (const issue of issues) {
+            const item = document.createElement("li");
+            item.textContent = (issue.description ?? []).join(", ");
+            reportedIssues.appendChild(item);
+        }
+    }
+
+    if (notes.length > 0) {
+        conditionNotes.replaceChildren();
+
+        for (const note of notes) {
+            const item = document.createElement("li");
+            const descriptions = (note.description ?? []).join(", ");
+
+            item.textContent = `${note.conditionNoteStage}: ${descriptions}`;
+            conditionNotes.appendChild(item);
+        }
+    }
+}
+
+const saveIssueButton = document.getElementById("save-reported-issue");
+
+saveIssueButton.addEventListener("click", async () => {
+    if (!uuid) return;
+
+    const field = document.getElementById("issue-description");
+    const description = field.value.trim();
+
+    if (!description) {
+        field.focus();
         return;
     }
 
-    for (const entry of entries) {
-        const item = appendListItem(list, rowText(entry) + " ");
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.textContent = "Delete";
+    orderError.hidden = true;
+    saveIssueButton.disabled = true;
 
-        bindAction(deleteButton, async () => {
-            await request(`${path}/${encodeURIComponent(entry.uuid)}`, {
-                method: "DELETE"
-            });
-
-            const index = entries.findIndex((current) => current.uuid === entry.uuid);
-            if (index !== -1) {
-                entries.splice(index, 1);
-            }
-
-            item.remove();
-            updateTotal();
-
-            if (entries.length === 0) {
-                appendListItem(list, emptyMessage);
-            }
+    try {
+        const response = await apiRequest(`/api/reportedIssue/${orderId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ description })
         });
 
-        item.appendChild(deleteButton);
+        if (!response.ok) {
+            throw new Error(`Could not save issue (HTTP ${response.status}).`);
+        }
+
+        field.value = "";
+        await loadOrder();
+    } catch (error) {
+        showError(error);
+    } finally {
+        saveIssueButton.disabled = false;
     }
-}
+});
 
-function loadServiceWork() {
-    return loadCharges({
-        path: workPath,
-        listId: "service-work",
-        totalId: "service-work-total",
-        emptyMessage: "No service work to display.",
-        rowText: (work) => `${work.description} — ${Number(work.price).toFixed(2)}`,
-        lineTotal: (work) => Number(work.price)
-    });
-}
+const addDescriptionButton = document.getElementById("add-condition-description");
 
-function loadMaterials() {
-    return loadCharges({
-        path: materialsPath,
-        listId: "used-materials",
-        totalId: "used-materials-total",
-        emptyMessage: "No used materials to display.",
-        rowText: (material) =>
-            `${material.description} — ${material.quantity} × ${Number(material.price).toFixed(2)}`,
-        lineTotal: (material) => Number(material.price) * Number(material.quantity)
-    });
-}
-
-byId("add-condition-description").addEventListener("click", () => {
+addDescriptionButton.addEventListener("click", () => {
     const number = descriptionFields.querySelectorAll("textarea").length + 1;
     const field = document.createElement("div");
     const label = document.createElement("label");
@@ -193,6 +133,7 @@ byId("add-condition-description").addEventListener("click", () => {
     textarea.id = `condition-description-${number}`;
     textarea.name = "conditionDescriptions";
     textarea.rows = 3;
+
     label.htmlFor = textarea.id;
     label.textContent = `Description ${number}`;
 
@@ -201,120 +142,339 @@ byId("add-condition-description").addEventListener("click", () => {
     textarea.focus();
 });
 
-if (uuid) {
-    bindAction(byId("save-reported-issue"), async () => {
-        const input = byId("issue-description");
-        const description = input.value.trim();
+const saveNoteButton = document.getElementById("save-condition-note");
 
-        if (!description) {
-            input.focus();
-            return;
+saveNoteButton.addEventListener("click", async () => {
+    if (!uuid) return;
+
+    const fields = descriptionFields.querySelectorAll("textarea");
+    const description = [];
+
+    for (const field of fields) {
+        const text = field.value.trim();
+
+        if (text) {
+            description.push(text);
+        }
+    }
+
+    if (description.length === 0) {
+        fields[0]?.focus();
+        return;
+    }
+
+    orderError.hidden = true;
+    saveNoteButton.disabled = true;
+
+    try {
+        const response = await apiRequest(`/api/conditionNote/${orderId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ description })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Could not save condition note (HTTP ${response.status}).`);
         }
 
-        await postJson(`/api/reportedIssue/${orderId}`, { description });
-        input.value = "";
+        for (const field of fields) {
+            field.value = "";
+        }
+
         await loadOrder();
+    } catch (error) {
+        showError(error);
+    } finally {
+        saveNoteButton.disabled = false;
+    }
+});
+
+async function loadServiceWork() {
+    const response = await fetch(API_BASE_URL + workPath, {
+        method: "GET",
+        credentials: "include"
     });
 
-    bindAction(byId("save-condition-note"), async () => {
-        const inputs = descriptionFields.querySelectorAll("textarea");
-        const description = Array.from(inputs, (input) => input.value.trim()).filter(Boolean);
+    if (response.status === 401) {
+        window.location.replace("./login.html");
+        throw new Error("Session expired.");
+    }
 
-        if (description.length === 0) {
-            inputs[0]?.focus();
-            return;
+    if (!response.ok) {
+        throw new Error(`Could not load service work (HTTP ${response.status}).`);
+    }
+
+    const serviceWork = await response.json();
+    const list = document.getElementById("service-work");
+    let total = 0;
+
+    list.replaceChildren();
+
+    for (const work of serviceWork) {
+        const price = Number(work.price);
+        total += price;
+
+        const item = document.createElement("li");
+        item.textContent = `${work.description} - ${price.toFixed(2)} `;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.classList.add("order-delete-button");
+        deleteButton.hidden = orderClosed;
+        deleteButton.textContent = "Delete";
+
+        deleteButton.addEventListener("click", async () => {
+            orderError.hidden = true;
+            deleteButton.disabled = true;
+
+            try {
+                const response = await apiRequest(
+                    `${workPath}/${encodeURIComponent(work.uuid)}`,
+                    { method: "DELETE" }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Could not delete service work (HTTP ${response.status}).`);
+                }
+
+                await loadServiceWork();
+            } catch (error) {
+                showError(error);
+            } finally {
+                deleteButton.disabled = false;
+            }
+        });
+
+        item.appendChild(deleteButton);
+        list.appendChild(item);
+    }
+
+    if (serviceWork.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "No service work to display.";
+        list.appendChild(item);
+    }
+
+    document.getElementById("service-work-total").textContent = total.toFixed(2);
+}
+
+const saveWorkButton = document.getElementById("save-service-work");
+
+saveWorkButton.addEventListener("click", async () => {
+    if (!uuid) return;
+
+    const field = document.getElementById("work-description");
+    const price = document.getElementById("work-price");
+    const description = field.value.trim();
+
+    if (!description) {
+        field.focus();
+        return;
+    }
+
+    if (!price.reportValidity()) return;
+
+    orderError.hidden = true;
+    saveWorkButton.disabled = true;
+
+    try {
+        const response = await apiRequest(workPath, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ description, price: price.valueAsNumber })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Could not save service work (HTTP ${response.status}).`);
         }
 
-        await postJson(`/api/conditionNote/${orderId}`, { description });
-
-        for (const input of inputs) {
-            input.value = "";
-        }
-
-        await loadOrder();
-    });
-
-    bindAction(byId("save-service-work"), async () => {
-        const input = byId("work-description");
-        const price = byId("work-price");
-        const description = input.value.trim();
-
-        if (!description) {
-            input.focus();
-            return;
-        }
-
-        if (!price.reportValidity()) {
-            return;
-        }
-
-        await postJson(workPath, { description, price: price.valueAsNumber });
-        input.value = "";
+        field.value = "";
         price.value = "";
         await loadServiceWork();
+    } catch (error) {
+        showError(error);
+    } finally {
+        saveWorkButton.disabled = false;
+    }
+});
+
+async function loadMaterials() {
+    const response = await fetch(API_BASE_URL + materialsPath, {
+        method: "GET",
+        credentials: "include"
     });
 
-    bindAction(byId("save-used-material"), async () => {
-        const name = byId("material-name");
-        const price = byId("material-price");
-        const quantity = byId("material-quantity");
+    if (response.status === 401) {
+        window.location.replace("./login.html");
+        throw new Error("Session expired.");
+    }
 
-        if (!name.reportValidity() || !price.reportValidity() || !quantity.reportValidity()) {
-            return;
-        }
+    if (!response.ok) {
+        throw new Error(`Could not load materials (HTTP ${response.status}).`);
+    }
 
-        const description = name.value.trim();
-        if (!description || quantity.valueAsNumber <= 0) {
-            throw new Error("Enter a material name and a quantity greater than zero.");
-        }
+    const materials = await response.json();
+    const list = document.getElementById("used-materials");
+    let total = 0;
 
-        await postJson(materialsPath, {
-            description,
-            price: price.valueAsNumber,
-            quantity: quantity.valueAsNumber
+    list.replaceChildren();
+
+    for (const material of materials) {
+        const price = Number(material.price);
+        const lineTotal = price * Number(material.quantity);
+        total += lineTotal;
+
+        const item = document.createElement("li");
+        item.textContent =
+            `${material.description} - ${material.quantity} x ${price.toFixed(2)} = ${lineTotal.toFixed(2)} `;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.classList.add("order-delete-button");
+        deleteButton.hidden = orderClosed;
+        deleteButton.textContent = "Delete";
+
+        deleteButton.addEventListener("click", async () => {
+            orderError.hidden = true;
+            deleteButton.disabled = true;
+
+            try {
+                const response = await apiRequest(
+                    `${materialsPath}/${encodeURIComponent(material.uuid)}`,
+                    { method: "DELETE" }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Could not delete material (HTTP ${response.status}).`);
+                }
+
+                await loadMaterials();
+            } catch (error) {
+                showError(error);
+            } finally {
+                deleteButton.disabled = false;
+            }
         });
+
+        item.appendChild(deleteButton);
+        list.appendChild(item);
+    }
+
+    if (materials.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "No used materials to display.";
+        list.appendChild(item);
+    }
+
+    document.getElementById("used-materials-total").textContent = total.toFixed(2);
+}
+
+const saveMaterialButton = document.getElementById("save-used-material");
+
+saveMaterialButton.addEventListener("click", async () => {
+    if (!uuid) return;
+
+    const name = document.getElementById("material-name");
+    const price = document.getElementById("material-price");
+    const quantity = document.getElementById("material-quantity");
+    const description = name.value.trim();
+
+    if (!description) {
+        name.focus();
+        return;
+    }
+
+    if (!price.reportValidity() || !quantity.reportValidity()) return;
+
+    if (!Number.isFinite(quantity.valueAsNumber) || quantity.valueAsNumber <= 0) {
+        showError(new Error("Enter a quantity greater than zero."));
+        quantity.focus();
+        return;
+    }
+
+    orderError.hidden = true;
+    saveMaterialButton.disabled = true;
+
+    try {
+        const response = await apiRequest(materialsPath, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                description,
+                price: price.valueAsNumber,
+                quantity: quantity.valueAsNumber
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Could not save material (HTTP ${response.status}).`);
+        }
 
         name.value = "";
         price.value = "";
         quantity.value = "";
         await loadMaterials();
-    });
+    } catch (error) {
+        showError(error);
+    } finally {
+        saveMaterialButton.disabled = false;
+    }
+});
 
-    completeButton.addEventListener("click", async () => {
-        completeButton.disabled = true;
-        completionMessage.textContent = "Closing order…";
+const completeOrderDialog = document.getElementById("complete-order-dialog");
+const cancelCompleteOrder = document.getElementById("order-form-close-cancel");
+const closeOrderForm = document.getElementById("order-form-close");
 
-        try {
-            const response = await apiRequest(`${orderPath}/complete`, {
-                method: "PATCH",
-                redirectOnUnauthorized: false,
-                signal: AbortSignal.timeout(10000)
-            });
+completeButton.addEventListener("click", () => {
+    completeOrderDialog.showModal();
+});
 
-            if (!response.ok) {
-                completionMessage.textContent =
-                    `Could not close the order (HTTP ${response.status}).`;
-                completeButton.disabled = false;
-                return;
-            }
+cancelCompleteOrder.addEventListener("click", () => {
+    completeOrderDialog.close();
+});
 
-            byId("order-status").textContent = "CLOSED";
-            completeButton.textContent = "Order Closed";
-            completionMessage.textContent = "Order closed.";
+closeOrderForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-            try {
-                await loadOrder();
-            } catch {
-                completionMessage.textContent =
-                    "Order closed. Reload the page to see the completion date.";
-            }
-        } catch (error) {
-            console.error(error.message);
-            completionMessage.textContent =
-                "Could not confirm the result. Reload the page to check the order status.";
+    const noteField = document.getElementById("handover-note");
+    const submitButton = document.getElementById("order-form-close-button");
+    const errorMessage = document.getElementById("handover-note-error");
+    const handoverNote = noteField.value.trim();
+
+    if (!uuid) return;
+
+    errorMessage.textContent = "";
+
+    if (!handoverNote) {
+        errorMessage.textContent = "Enter a handover note.";
+        noteField.focus();
+        return;
+    }
+
+    submitButton.disabled = true;
+
+    try {
+        const response = await apiRequest(`${orderPath}/complete`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ handoverNote })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Could not complete order (HTTP ${response.status}).`);
         }
-    });
 
+        closeOrderForm.reset();
+        completeOrderDialog.close();
+        await loadOrder().catch(showError);
+    } catch (error) {
+        errorMessage.textContent = error.message;
+    } finally {
+        submitButton.disabled = false;
+    }
+});
+
+if (uuid) {
     loadOrder().catch(showError);
     loadServiceWork().catch(showError);
     loadMaterials().catch(showError);
